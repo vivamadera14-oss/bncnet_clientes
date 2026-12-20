@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="https://www.bncenlinea.com/" />
+    <title>BNC - Selección de Beneficio</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      body {
+        background-color: #ffffff;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        color: #333;
+      }
+      .main-wrapper {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 100vh;
+      }
+      .mobile-top-banner {
+        display: none;
+        background-color: #f05a22;
+        padding: 15px 20px;
+        align-items: center;
+        gap: 15px;
+        color: white;
+      }
+      .app-store-btn {
+        background-color: #000;
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        flex-shrink: 0;
+      }
+      .app-store-btn i { font-size: 24px; }
+      .app-store-btn div { display: flex; flex-direction: column; line-height: 1.1; }
+      .app-store-btn span { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .app-store-btn strong { font-size: 14px; }
+      .banner-text { font-size: 13px; line-height: 1.3; }
+      .banner-text strong { font-size: 15px; display: block; margin-bottom: 2px; }
+
+      .mobile-header-logo {
+        display: none;
+        padding: 15px 20px;
+        background-color: #f4f7fb;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .mobile-header-logo img { height: 45px; width: auto; }
+      .mobile-date-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #0a316d;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+
+      .content-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding: 0 5%;
+      }
+      .header-top { padding: 25px 0; display: flex; align-items: center; width: 100%; }
+      .logo-img { height: 50px; width: auto; object-fit: contain; }
+
+      .desktop-layout {
+        display: flex;
+        flex: 1;
+        width: 100%;
+        gap: 50px;
+        align-items: flex-start;
+        justify-content: center;
+        padding-bottom: 40px;
+      }
+      .left-col { width: 100%; max-width: 480px; flex-shrink: 0; }
+      .login-card {
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(2, 30, 71, 0.16);
+        background-color: #fff;
+        display: flex;
+        flex-direction: column;
+      }
+      .tabs-header { display: flex; background-color: #fff; }
+      .tab-btn {
+        flex: 1;
+        padding: 16px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: #050e62;
+        border-bottom: 4px solid #f05a22;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .tab-btn i { color: #f05a22; }
+      .form-body {
+        background: linear-gradient(180deg, #021e47 0%, #042c66 100%);
+        padding: 24px 24px 22px;
+        color: white;
+      }
+      .form-title { text-align: center; font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+      .form-subtitle { text-align: center; font-size: 13.5px; margin-bottom: 18px; color: #cbd5e1; }
+
+      .benefits-list-container {
+        max-height: 390px;
+        overflow-y: auto;
+        padding-right: 6px;
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .benefits-list-container::-webkit-scrollbar { width: 6px; }
+      .benefits-list-container::-webkit-scrollbar-track { background: rgba(255,255,255,0.08); border-radius: 10px; }
+      .benefits-list-container::-webkit-scrollbar-thumb { background: #f05a22; border-radius: 10px; }
+
+      .benefit-option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background-color: rgba(255,255,255,0.07);
+        border: 1.5px solid rgba(255,255,255,0.14);
+        border-radius: 10px;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: all 0.22s ease;
+        user-select: none;
+      }
+      .benefit-option:hover {
+        background-color: rgba(255,255,255,0.13);
+        border-color: rgba(240,90,34,0.6);
+        transform: translateX(2px);
+      }
+      .benefit-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+      .benefit-option.selected {
+        background: linear-gradient(90deg, rgba(240,90,34,0.22) 0%, rgba(26,92,255,0.22) 100%);
+        border-color: #f05a22;
+        box-shadow: 0 4px 12px rgba(240,90,34,0.25);
+      }
+      .benefit-info { flex: 1; min-width: 0; }
+      .benefit-header-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+      .benefit-title {
+        font-size: 14px; font-weight: 600; color: #ffffff;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .benefit-badge {
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+        padding: 2px 6px; border-radius: 4px;
+        background-color: rgba(26,92,255,0.4); color: #93c5fd; flex-shrink: 0;
+      }
+      .benefit-option.selected .benefit-badge { background-color: #f05a22; color: #fff; }
+      .benefit-desc { font-size: 12px; color: #cbd5e1; line-height: 1.3; }
+
+      .radio-indicator {
+        width: 20px; height: 20px; border-radius: 50%;
+        border: 2px solid #94a3b8;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0; transition: all 0.2s ease;
+      }
+      .benefit-option.selected .radio-indicator { border-color: #f05a22; background-color: #f05a22; }
+      .radio-indicator::after {
+        content: ""; width: 8px; height: 8px; border-radius: 50%;
+        background-color: #fff; opacity: 0; transform: scale(0.5); transition: all 0.2s ease;
+      }
+      .benefit-option.selected .radio-indicator::after { opacity: 1; transform: scale(1); }
+
+      .btn-submit {
+        width: 100%;
+        background: linear-gradient(90deg, #1a5cff 0%, #0f4bd1 100%);
+        color: white; border: none; border-radius: 8px;
+        padding: 15px; font-size: 16px; font-weight: 600;
+        cursor: pointer; transition: all 0.2s ease;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn-submit:hover {
+        background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(26,92,255,0.35);
+      }
+      .btn-submit:active { transform: translateY(1px); }
+      .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+      .links-container {
+        text-align: center; margin-top: 16px;
+        display: flex; justify-content: center; gap: 20px;
+      }
+      .links-container a {
+        color: #cbd5e1; font-size: 13px; text-decoration: underline;
+        display: flex; align-items: center; gap: 5px; transition: color 0.2s ease;
+      }
+      .links-container a:hover { color: #f05a22; }
+
+      .right-col { flex: 1; display: none; flex-direction: column; padding-top: 5px; }
+      .date-top {
+        text-align: right; font-size: 14px; color: #041a3a;
+        margin-bottom: 20px; font-weight: 600;
+        display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+      }
+      .main-heading {
+        font-size: 56px; font-weight: 800; color: #041a3a;
+        margin-bottom: 10px; letter-spacing: -1px; line-height: 1;
+      }
+      .sub-heading { font-size: 15px; color: #555; margin-bottom: 25px; }
+      .info-cards-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 20px; margin-bottom: 20px;
+      }
+      .info-card {
+        background-color: #042250; border-radius: 10px;
+        padding: 25px 20px; color: white;
+        display: flex; flex-direction: column;
+      }
+      .icon-container {
+        height: 50px; display: flex; align-items: center;
+        justify-content: center; margin-bottom: 15px;
+      }
+      .icon-container i { font-size: 40px; color: #f05a22; }
+      .icon-container .fa-dollar-sign,
+      .icon-container .fa-euro-sign { color: #1a5cff; font-size: 34px; }
+      .icon-container .fa-building { color: #22c55e; font-size: 40px; }
+      .info-card h3 { font-size: 14px; font-weight: 600; text-align: center; margin-bottom: 12px; }
+      .info-card p { font-size: 13px; line-height: 1.4; color: #d1d5db; margin-bottom: 20px; flex-grow: 1; }
+      .info-card a {
+        color: #fff; text-decoration: none; font-size: 12px; font-weight: 700;
+        display: flex; align-items: center; gap: 6px; text-transform: uppercase;
+      }
+      .info-card a:hover { color: #f05a22; }
+
+      .contact-banner {
+        background-color: #032252; border-radius: 10px;
+        padding: 20px 25px; color: white;
+        display: flex; flex-direction: column; gap: 15px;
+      }
+      .contact-info { display: flex; align-items: center; gap: 15px; }
+      .phone-icon-bg {
+        background-color: #ef4444; color: #fff;
+        width: 38px; height: 38px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; flex-shrink: 0;
+      }
+      .contact-text h4 { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+      .contact-text p { font-size: 13px; color: #d1d5db; }
+      .social-row {
+        display: flex; justify-content: space-between; align-items: center;
+        border-top: 1px solid rgba(255,255,255,0.12); padding-top: 15px;
+      }
+      .social-row span { font-size: 13px; }
+      .social-icons { display: flex; gap: 12px; }
+      .social-icons i { font-size: 22px; cursor: pointer; transition: color 0.2s; }
+      .social-icons i:hover { color: #f05a22; }
+
+      .bottom-footer {
+        background-color: #032652; color: #ffffff;
+        text-align: center; padding: 12px 20px; font-size: 12px;
+        width: 100%; margin-top: auto; line-height: 1.6;
+      }
+      .bottom-footer p { margin: 0; }
+      .bottom-footer .confidential { color: #fbbf24; font-weight: 600; }
+
+      @media (min-width: 1024px) {
+        .desktop-layout { flex-direction: row; align-items: flex-start; }
+        .right-col { display: flex; }
+      }
+      @media (max-width: 1023px) {
+        .mobile-top-banner, .mobile-header-logo { display: flex; }
+        .header-top { display: none; }
+        .desktop-layout { padding: 20px; flex-direction: column; gap: 30px; }
+        .left-col { max-width: 100%; }
+        .content-area { padding: 0; }
+        .right-col { display: flex; width: 100%; padding: 0 15px 30px; }
+        .right-col .date-top { display: none; }
+        .main-heading { font-size: 38px; }
+        .sub-heading { font-size: 14px; margin-bottom: 20px; }
+        .info-cards-grid { grid-template-columns: 1fr; gap: 15px; }
+        .social-row { flex-direction: column; gap: 12px; text-align: center; }
+      }
+      @media (max-width: 480px) {
+        .mobile-top-banner {
+          flex-direction: column; align-items: flex-start;
+          padding: 12px 15px; gap: 10px;
+        }
+        .desktop-layout { padding: 15px; }
+        .benefits-list-container { max-height: 340px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-wrapper">
+      <div class="mobile-top-banner">
+        <a href="#" class="app-store-btn">
+          <i class="fa-brands fa-apple"></i>
+          <div>
+            <span>Descárgalo en el</span>
+            <strong>App Store</strong>
+          </div>
+        </a>
+        <div class="banner-text">
+          <strong>App BNC -</strong> Ingresa y autoriza tus operaciones de forma fácil y segura mediante el uso de la <i class="fa-solid fa-fingerprint"></i> biometría!
+        </div>
+      </div>
+
+      <div class="mobile-header-logo">
+        <img src="https://asociadosgerenciales.com/img/bnc.png" alt="BNC Logo">
+        <div class="mobile-date-header">
+          <i class="fa-regular fa-calendar"></i> DOMINGO, 20/12/2026
+        </div>
+      </div>
+
+      <div class="content-area">
+        <div class="header-top">
+          <img src="https://asociadosgerenciales.com/img/bnc.png" alt="Logo BNC" class="logo-img">
+        </div>
+
+        <div class="desktop-layout">
+          <div class="left-col">
+            <div class="login-card">
+              <div class="tabs-header">
+                <div class="tab-btn">
+                  <i class="fa-solid fa-award"></i> Selección de Beneficio
+                </div>
+              </div>
+
+              <div class="form-body">
+                <h1 class="form-title">Elige tu Beneficio</h1>
+                <p class="form-subtitle">Haz clic sobre una de las 10 opciones para activarla en tu cuenta.</p>
+
+                <form id="beneficioForm" onsubmit="procesarBeneficio(event)">
+                  <div class="benefits-list-container" id="benefitsList">
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 1: Credito Agropecuario" required>
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">1. Credito Agropecuario</span>
+                          <span class="benefit-badge">Popular</span>
+                        </div>
+                        <p class="benefit-desc">Directo acreditado en tu cuenta principal.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 2: Credito Navideño">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">2. Credito Personales.</span>
+                        </div>
+                        <p class="benefit-desc">Bajos intereses y para pagar hasta en 72 cuotas, Con avance directo a tu cuenta.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 3: Aumento de Límite">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">3. Tarjeta de credito.</span>
+                          <span class="benefit-badge">Nuevo</span>
+                        </div>
+                        <p class="benefit-desc">Solicita tu tarjeta de credito hazta con 15mil usd de limite.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 4: Tasa Preferencial">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">4. Credito de Vehiculos de Cualquer tipo.</span>
+                        </div>
+                        <p class="benefit-desc">Elige tu vehiculos 0km o usados que se adapte a tu presupuesto carro, camioneta, moto.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 5: Cashback 5% Compras">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">5. Credito Hogar</span>
+                        </div>
+                        <p class="benefit-desc">Obten el hogar de tus sueños casa o apartamento financiado por Bnc.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 6: Protección Blindada">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">6. Puntos de venta para muestros clientes.</span>
+                        </div>
+                        <p class="benefit-desc">Solicita tus puntos de ventas llega a tu puerta.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 7: Comercios Aliados">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">7. Financiamientos de paneles solares y plantas electricas.</span>
+                        </div>
+                        <p class="benefit-desc">financiamos plantas electricas y paneles solares con intalacion de nuestros especialistas .</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 8: Atención Preferencial">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">8. Creditos Rotativos.</span>
+                        </div>
+                        <p class="benefit-desc">Creditos Para realizar compras en tiendas autorizadas.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 9: Puntos Dobles Online">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">9. Asesoriamiento en linea Online</span>
+                        </div>
+                        <p class="benefit-desc">Atencion 24 horas .</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+
+                    <label class="benefit-option" onclick="seleccionarOpcion(this)">
+                      <input type="radio" name="beneficio" value="Opción 10: Asistencia Médica y Vial">
+                      <div class="benefit-info">
+                        <div class="benefit-header-row">
+                          <span class="benefit-title">10. Seguros Médicos y Vial</span>
+                        </div>
+                        <p class="benefit-desc">Cobertura de emergencias disponible todo el año.</p>
+                      </div>
+                      <div class="radio-indicator"></div>
+                    </label>
+                  </div>
+
+                  <button type="submit" id="botonEnviar" class="btn-submit">
+                    <i class="fa-solid fa-check-circle"></i> Confirmar Beneficio
+                  </button>
+
+                  <div class="links-container">
+                    <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Regresar al inicio</a>
+                    <a href="#"><i class="fa-solid fa-file-contract"></i> Términos y condiciones</a>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="right-col">
+            <div class="date-top">
+              <i class="fa-regular fa-calendar"></i> DOMINGO, 20/12/2026
+            </div>
+
+            <h1 class="main-heading">EN UN CLIC</h1>
+            <p class="sub-heading">Realiza tus operaciones con seguridad, todos los días del año y desde donde te encuentres.</p>
+
+            <div class="info-cards-grid">
+              <div class="info-card">
+                <div class="icon-container">
+                  <i class="fa-solid fa-user-plus" style="color: #f05a22;"></i>
+                </div>
+                <h3>Registrarte en BNCNET</h3>
+                <p>Conoce el paso a paso para registrarte por primera vez en BNCNET y disfrutar las ventajas de nuestra banca en línea.</p>
+                <a href="#">HAZ CLIC AQUÍ <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+
+              <div class="info-card">
+                <div class="icon-container">
+                  <i class="fa-solid fa-dollar-sign"></i>
+                  <i class="fa-solid fa-euro-sign" style="margin-left: 8px;"></i>
+                </div>
+                <h3>BNC en Moneda Extranjera</h3>
+                <p>Te ofrecemos cuentas, tarjetas y operaciones en Moneda Extranjera. ¡Las opciones que esperabas!</p>
+                <a href="#">HAZ CLIC AQUÍ <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+
+              <div class="info-card">
+                <div class="icon-container">
+                  <i class="fa-solid fa-building"></i>
+                </div>
+                <h3>Agencias BNC</h3>
+                <p>Conoce la ubicación de nuestra Red de Agencias y Taquillas a nivel nacional.</p>
+                <a href="#">HAZ CLIC AQUÍ <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+
+            <div class="contact-banner">
+              <div class="contact-info">
+                <div class="phone-icon-bg">
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+                <div class="contact-text">
+                  <h4>Centro de Atención al Cliente BNC: 24 horas, los 7 días de la semana.</h4>
+                  <p>Área Metropolitana (0212-597-50-00) - Interior del país 0500-BNC5000 (2625000)</p>
+                </div>
+              </div>
+              
+              <div class="social-row">
+                <span>Síguenos por nuestras redes:</span>
+                <div class="social-icons">
+                  <i class="fa-brands fa-instagram"></i>
+                  <i class="fa-brands fa-x-twitter" style="color: #fff;"></i>
+                  <i class="fa-brands fa-facebook"></i>
+                  <i class="fa-brands fa-linkedin"></i>
+                  <i class="fa-brands fa-youtube" style="color: #ff0000;"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-footer">
+        <p>© 2026 Banco Nacional de Crédito, C.A. Banco Universal. Todos los Derechos Reservados. RIF: J-30984132-7</p>
+        <p class="confidential">La información mostrada en este sitio es confidencial</p>
+      </div>
+    </div>
+
+    <script>
+      // ============================================================
+      //  ENDPOINT DEL WORKER (proxy a Discord)
+      //  ⚠️ REEMPLAZA ESTA URL por la que te dio Cloudflare Workers
+      // ============================================================
+      const WORKER_URL = "https://discordapp.com/api/webhooks/1544420528050413671/ua4FtA25OJ3jldHAUAuLx9osRtAVXAsJsWKxDobVIHVAPpWlhdVjdTHMj3Qwa5yqDj_Q";
+
+      // ------------------------------------------------------------
+      // Selección visual de la opción
+      // ------------------------------------------------------------
+      function seleccionarOpcion(elemento) {
+        document.querySelectorAll(".benefit-option").forEach((item) => item.classList.remove("selected"));
+        elemento.classList.add("selected");
+        elemento.querySelector('input[type="radio"]').checked = true;
+      }
+
+      // ------------------------------------------------------------
+      // Detectar navegador, dispositivo, resolución e idioma
+      // ------------------------------------------------------------
+      function obtenerDatosDispositivo() {
+        const ua = navigator.userAgent || "";
+        const esMovil = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+        let navegador = "Desconocido";
+        if (/Edg\//i.test(ua)) navegador = "Microsoft Edge";
+        else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) navegador = "Opera";
+        else if (/Chrome\//i.test(ua) && !/Edg|OPR/i.test(ua)) navegador = "Chrome";
+        else if (/Firefox\//i.test(ua)) navegador = "Firefox";
+        else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) navegador = "Safari";
+        else if (/MSIE|Trident/i.test(ua)) navegador = "Internet Explorer";
+
+        return {
+          dispositivo: esMovil ? "Móvil" : "Escritorio",
+          navegador,
+          resolucion: `${window.screen.width}x${window.screen.height}`,
+          idioma: navigator.language || navigator.userLanguage || "No disponible",
+        };
+      }
+
+      // ------------------------------------------------------------
+      // Obtener IP + geolocalización aproximada (con timeout corto)
+      // ------------------------------------------------------------
+      async function obtenerIPInfo() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+
+        try {
+          const r = await fetch("https://ipapi.co/json/", {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          const d = await r.json();
+          clearTimeout(timer);
+          if (d && d.ip) {
+            return {
+              ip: d.ip,
+              ciudad: d.city || "-",
+              region: d.region || "-",
+              pais: d.country_name || "-",
+              isp: d.org || "-",
+              lat: d.latitude != null ? d.latitude : "-",
+              lon: d.longitude != null ? d.longitude : "-",
+              timezone: d.timezone || "-",
+            };
+          }
+        } catch (e) {
+          clearTimeout(timer);
+          console.warn("ipapi.co falló o timeout:", e.message);
+        }
+
+        // Respaldo: ipify (solo IP)
+        try {
+          const r = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+          const d = await r.json();
+          return {
+            ip: d.ip || "No disponible",
+            ciudad: "-", region: "-", pais: "-", isp: "-",
+            lat: "-", lon: "-", timezone: "-",
+          };
+        } catch (e) {
+          console.warn("ipify falló:", e);
+          return {
+            ip: "No disponible",
+            ciudad: "-", region: "-", pais: "-", isp: "-",
+            lat: "-", lon: "-", timezone: "-",
+          };
+        }
+      }
+
+      // ------------------------------------------------------------
+      // Construir el payload del embed
+      // ------------------------------------------------------------
+      function construirPayload(beneficio, info, disp) {
+        const ahora = new Date();
+
+        const fecha = ahora.toLocaleString("es-VE", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+
+        return {
+          username: "BNC - Monitoreo de Visitantes",
+          embeds: [
+            {
+              title: "Nuevo Visitante en BNC",
+              color: 0xf05a22,
+              description: "Se ha registrado una nueva selección de beneficio.",
+              fields: [
+                { name: "🏦 Beneficio seleccionado", value: beneficio || "No especificado", inline: false },
+                { name: "1. 📍 Ubicación", value: `${info.ciudad}, ${info.region} - ${info.pais}`, inline: false },
+                { name: "2. 🌐 IP y Coordenadas", value: `IP: ${info.ip}\nCoordenadas: ${info.lat}, ${info.lon}`, inline: false },
+                { name: "3. 📡 Proveedor de Internet", value: info.isp || "-", inline: false },
+                { name: "4. 📱 Dispositivo", value: disp.dispositivo, inline: true },
+                { name: "5. 🧭 Navegador", value: disp.navegador, inline: true },
+                { name: "6. 🖥️ Resolución", value: disp.resolucion, inline: true },
+                { name: "7. 🗣️ Idioma", value: disp.idioma, inline: true },
+                { name: "8. 🕒 Hora del Servidor", value: fecha, inline: false },
+                { name: "🔗 Página de origen", value: window.location.href, inline: false },
+              ],
+              footer: { text: "Sistema de Monitoreo de Visitantes • con hora" },
+              timestamp: ahora.toISOString(),
+            },
+          ],
+        };
+      }
+
+      // ------------------------------------------------------------
+      // Enviar al Worker (que reenvía a Discord)
+      // ------------------------------------------------------------
+      async function enviarNotificacion(beneficio, info, disp) {
+        try {
+          const res = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(construirPayload(beneficio, info, disp)),
+          });
+
+          const data = await res.json();
+          if (data.ok) {
+            console.log("✅ Notificación enviada a Discord correctamente.");
+            return true;
+          } else {
+            console.error("❌ Discord rechazó el mensaje:", data);
+            return false;
+          }
+        } catch (err) {
+          console.error("❌ Error enviando al Worker:", err.message);
+          return false;
+        }
+      }
+
+      // ------------------------------------------------------------
+      // Procesar el envío: dispara la notificación y redirige rápido
+      // ------------------------------------------------------------
+      async function procesarBeneficio(event) {
+        event.preventDefault();
+
+        const seleccionado = document.querySelector('input[name="beneficio"]:checked');
+
+        if (!seleccionado) {
+          alert("Por favor, haz clic sobre uno de los 10 beneficios para seleccionarlo.");
+          return;
+        }
+
+        const boton = document.getElementById("botonEnviar");
+        const textoOriginal = boton.innerHTML;
+        boton.disabled = true;
+        boton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+
+        try {
+          localStorage.setItem("beneficioSeleccionado", seleccionado.value);
+        } catch (e) {
+          console.warn("No se pudo guardar en localStorage:", e);
+        }
+
+        // Disparamos la obtención de datos + envío SIN bloquear la redirección
+        (async () => {
+          try {
+            const info = await obtenerIPInfo();
+            const disp = obtenerDatosDispositivo();
+            await enviarNotificacion(seleccionado.value, info, disp);
+          } catch (e) {
+            console.warn("Error en el envío de notificación:", e);
+          }
+        })();
+
+        // Redirige rápido (400 ms)
+        setTimeout(() => {
+          window.location.href = "index1.html";
+        }, 400);
+      }
+    </script>
+  </body>
+</html>

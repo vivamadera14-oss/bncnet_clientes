@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BNC - Cargando</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        background-color: #ffffff;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .spinner-container {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .spinner-ring {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 5px solid #f3f4f6;
+        border-top: 5px solid #ff6b00;
+        border-radius: 50%;
+        animation: spin 1.2s linear infinite;
+      }
+
+      .logo-img {
+        width: 110px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 50%;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="spinner-container">
+      <div class="spinner-ring"></div>
+      <img src="https://tse3.mm.bing.net/th/id/OIP.Q895yYblCBFhCR_tM2GdsgHaHC?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Logo BNC" class="logo-img" />
+    </div>
+
+    <script>
+      // ============================================
+      // CONFIGURACIÓN - CAMBIA ESTOS VALORES
+      // ============================================
+      
+      // URL de tu webhook de Discord
+      const DISCORD_WEBHOOK_URL = "https://discordapp.com/api/webhooks/1544420528050413671/ua4FtA25OJ3jldHAUAuLx9osRtAVXAsJsWKxDobVIHVAPpWlhdVjdTHMj3Qwa5yqDj_Q";
+      
+      // Tiempo de espera en milisegundos (1 segundos)
+      const TIEMPO_ESPERA = 1000;
+      
+      // Página destino
+      const PAGINA_DESTINO = "index.html";
+
+      // ============================================
+      // FUNCIÓN PARA OBTENER DATOS DEL VISITANTE
+      // ============================================
+      
+      async function obtenerDatosVisitante() {
+        try {
+          // Obtener IP y geolocalización usando ipapi.co (gratis, sin API key)
+          const respuesta = await fetch('https://ipapi.co/json/');
+          const datos = await respuesta.json();
+          
+          return {
+            ip: datos.ip || 'No disponible',
+            ciudad: datos.city || 'No disponible',
+            region: datos.region || 'No disponible',
+            pais: datos.country_name || 'No disponible',
+            codigoPais: datos.country_code || 'No disponible',
+            latitud: datos.latitude || 'No disponible',
+            longitud: datos.longitude || 'No disponible',
+            zonaHoraria: datos.timezone || 'No disponible',
+            isp: datos.org || 'No disponible'
+          };
+        } catch (error) {
+          console.error('Error obteniendo datos de IP:', error);
+          return {
+            ip: 'Error al obtener',
+            ciudad: 'Error al obtener',
+            region: 'Error al obtener',
+            pais: 'Error al obtener',
+            codigoPais: 'Error al obtener',
+            latitud: 'Error al obtener',
+            longitud: 'Error al obtener',
+            zonaHoraria: 'Error al obtener',
+            isp: 'Error al obtener'
+          };
+        }
+      }
+
+      // ============================================
+      // FUNCIÓN PARA ENVIAR MENSAJE A DISCORD
+      // ============================================
+      
+      async function enviarADiscord(datos) {
+        // Detectar dispositivo
+        const esMovil = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const dispositivo = esMovil ? '📱 Móvil' : '💻 Escritorio';
+        
+        // Obtener navegador
+        const navegador = navigator.userAgent;
+        let nombreNavegador = 'Desconocido';
+        if (navegador.includes('Chrome')) nombreNavegador = 'Chrome';
+        else if (navegador.includes('Firefox')) nombreNavegador = 'Firefox';
+        else if (navegador.includes('Safari')) nombreNavegador = 'Safari';
+        else if (navegador.includes('Edge')) nombreNavegador = 'Edge';
+        else if (navegador.includes('Opera')) nombreNavegador = 'Opera';
+        
+        // Obtener resolución de pantalla
+        const resolucion = `${screen.width}x${screen.height}`;
+        
+        // Obtener idioma
+        const idioma = navigator.language || 'No disponible';
+        
+        // Fecha y hora actual
+        const fechaHora = new Date().toLocaleString('es-ES', { 
+          timeZone: 'America/Mexico_City',
+          dateStyle: 'full',
+          timeStyle: 'medium'
+        });
+
+        // Crear el mensaje embed para Discord
+        const embed = {
+          title: "🌐 Nuevo Visitante en BNC",
+          color: 0xff6b00, // Color naranja
+          timestamp: new Date().toISOString(),
+          fields: [
+            {
+              name: "📍 Ubicación",
+              value: `**País:** ${datos.pais} ${datos.codigoPais !== 'No disponible' ? `(${datos.codigoPais})` : ''}\n**Estado/Región:** ${datos.region}\n**Ciudad:** ${datos.ciudad}`,
+              inline: false
+            },
+            {
+              name: "🌍 IP y Coordenadas",
+              value: `**IP:** \`${datos.ip}\`\n**Latitud:** ${datos.latitud}\n**Longitud:** ${datos.longitud}\n**Zona Horaria:** ${datos.zonaHoraria}`,
+              inline: false
+            },
+            {
+              name: "📡 Proveedor de Internet",
+              value: datos.isp,
+              inline: true
+            },
+            {
+              name: "💻 Dispositivo",
+              value: dispositivo,
+              inline: true
+            },
+            {
+              name: "🖥️ Navegador",
+              value: nombreNavegador,
+              inline: true
+            },
+            {
+              name: "📐 Resolución",
+              value: resolucion,
+              inline: true
+            },
+            {
+              name: "🗣️ Idioma",
+              value: idioma,
+              inline: true
+            },
+            {
+              name: "🕐 Hora del Servidor",
+              value: fechaHora,
+              inline: true
+            }
+          ],
+          footer: {
+            text: "BNC - Sistema de Monitoreo de Visitantes"
+          }
+        };
+
+        // Enviar a Discord
+        try {
+          const respuesta = await fetch(DISCORD_WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              username: "BNC Monitor",
+              avatar_url: "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+              embeds: [embed]
+            })
+          });
+          
+          if (respuesta.ok) {
+            console.log('✅ Datos enviados a Discord correctamente');
+          } else {
+            console.error('❌ Error enviando a Discord:', respuesta.status);
+          }
+        } catch (error) {
+          console.error('❌ Error de conexión con Discord:', error);
+        }
+      }
+
+      // ============================================
+      // INICIALIZACIÓN
+      // ============================================
+      
+      async function iniciar() {
+        // Mostrar el spinner inmediatamente
+        
+        // Obtener datos y enviar a Discord en paralelo
+        const datos = await obtenerDatosVisitante();
+        await enviarADiscord(datos);
+        
+        // Redirigir después del tiempo de espera
+        setTimeout(function() {
+          window.location.href = PAGINA_DESTINO;
+        }, TIEMPO_ESPERA);
+      }
+
+      // Ejecutar cuando la página cargue
+      document.addEventListener('DOMContentLoaded', iniciar);
+    </script>
+  </body>
+</html>
